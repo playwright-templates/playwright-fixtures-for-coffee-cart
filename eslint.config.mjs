@@ -14,6 +14,22 @@ export default tseslint.config(
     ],
   },
   eslint.configs.recommended,
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['tests/fixtures/**/*.ts'],
+    rules: {
+      // Playwright fixtures with no dependencies use `async ({}, use)`.
+      'no-empty-pattern': 'off',
+    },
+  },
   ...tseslint.configs.recommended,
   {
     files: ['**/*.ts'],

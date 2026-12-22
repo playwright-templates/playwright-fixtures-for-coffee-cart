@@ -4,7 +4,9 @@
 **Stack:** Playwright + TypeScript  
 **You already know:** Page Object Model, basic patterns, `test` / `expect`
 
-This starter ships working e2e specs that still do setup the "old" way (`new SomePage(page)` inside every test). Your goal is to introduce **custom fixtures** with `test.extend`, then refactor specs to consume them.
+This starter ships e2e specs that still do setup the "old" way (`new SomePage(page)` inside every test). Your goal is to introduce **custom fixtures** with `test.extend`, then refactor specs to consume them.
+
+`npm test` runs `scripts/check-contract.mjs` first, then the Chromium specs. The contract check fails on this starter until Core is implemented.
 
 Official reference: [Playwright Test fixtures](https://playwright.dev/docs/test-fixtures).
 
@@ -41,23 +43,28 @@ Centralize page-object construction and shared assertion data through fixtures s
    - `coffeeMenu` → `CoffeeMenuPage`
    - `shoppingCart` → `ShoppingCartPage`
    - `checkout` → `CheckoutDialog`
-3. Add a **data fixture** (or reuse modules via a thin fixture wrapper):
-   - `catalog` exposing coffee prices (based on `COFFEE_CATALOG`)
-   - `payer` exposing a payment profile (based on `DEFAULT_PAYER` or your own profile)
+3. Add **data fixtures** (thin wrappers around the provided modules):
+   - `catalog` exposing coffee prices from `COFFEE_CATALOG`
+   - `payer` exposing a payment profile from `DEFAULT_PAYER` or your own profile
+   - fixtures with no dependencies may use `async ({}, use) => { ... }`
 4. Refactor **all** specs under `tests/e2e/` to:
    - import `{ test, expect }` from `../fixtures` (relative path as needed)
    - use fixture parameters instead of `new …Page(page)`
-   - assert totals via `catalog` + `src/utils/money.ts` (no magic numbers in specs)
+   - assert totals via the `catalog` fixture + `src/utils/money.ts` (no magic numbers in specs)
+   - pay with the `payer` fixture in the checkout spec
 5. Keep the suite green: `npm test`
 6. Keep formatting/lint clean: `npm run format:check` and `npm run lint` (or `npm run check`)
 
 ### Acceptance criteria (Core)
 
+- [ ] `tests/fixtures` exports custom `test` from `test.extend` and re-exports `expect`
+- [ ] Core fixtures exist under the required names: `coffeeMenu`, `shoppingCart`, `checkout`, `catalog`, `payer`
 - [ ] No `new CoffeeMenuPage` / `new ShoppingCartPage` / `new CheckoutDialog` left in `tests/e2e`
 - [ ] Specs import `test` from your fixtures module, not directly from `@playwright/test` (except inside `tests/fixtures`)
-- [ ] Price / total assertions use catalog + money helpers
+- [ ] Price / total assertions use the `catalog` fixture + money helpers
+- [ ] Checkout uses the `payer` fixture
 - [ ] Existing scenarios still covered (menu, cart, checkout, promo accept/decline)
-- [ ] `npm test` passes on Chromium
+- [ ] `npm test` passes: fixture contract, then Chromium specs
 - [ ] `npm run lint` and `npm run format:check` pass
 
 ### Out of scope for Core
@@ -127,7 +134,7 @@ type AppFixtures = {
 };
 ```
 
-Names may vary slightly, but stay consistent across the repo.
+Core fixture names are required: the contract check looks for `coffeeMenu`, `shoppingCart`, `checkout`, `catalog`, and `payer`. Additional Advanced fixtures may use other names.
 
 ---
 

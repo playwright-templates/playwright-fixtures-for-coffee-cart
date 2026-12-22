@@ -4,7 +4,9 @@
   "private": true,
   "description": "TAQC homework: Playwright fixtures on coffee-cart.app",
   "scripts": {
-    "test": "playwright test",
+    "test:contract": "node scripts/check-contract.mjs",
+    "test:e2e": "playwright test",
+    "test": "npm run test:contract && npm run test:e2e",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",

@@ -6,6 +6,7 @@ import { asCartTotal, sumPrices } from '../../src/utils/money';
 /**
  * Starter specs intentionally create page objects inside each test.
  * Core homework: replace that boilerplate with fixtures from `tests/fixtures`.
+ * `npm test` fails the fixture contract until that refactor is done.
  */
 test.describe('Coffee menu', () => {
   test('adds a single espresso and updates cart badge + total', async ({ page }) => {
